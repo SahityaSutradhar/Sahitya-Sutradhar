@@ -13,10 +13,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261110-button-recovery-1">
   <meta name="description" content="सूत्रधार — पढ़ने, लिखने और साहित्य से जुड़ने का स्वतंत्र मंच।">
   <title>सूत्रधार — पढ़ें, लिखें, जुड़ें</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261110-button-recovery-1">
-  <link rel="stylesheet" href="styles.css?v=20261118-web-premium-1">
-  <link rel="stylesheet" href="theme-mode-fix.css?v=20261112-literary-design-1">
-  <link rel="stylesheet" href="site-premium.css?v=20261119-library-refine-2">
+  <link rel="manifest" href="manifest.webmanifest?v=20261119-onepack-1">
+  <link rel="stylesheet" href="styles.css?v=20261119-onepack-1">
+  <link rel="stylesheet" href="theme-mode-fix.css?v=20261119-onepack-1">
+  <link rel="stylesheet" href="site-premium.css?v=20261119-onepack-1">
+  <link rel="stylesheet" href="studio-enhancements.css?v=20261119-onepack-1">
   <style>
     #networkStatus{position:sticky;top:0;z-index:9999;padding:10px 14px;background:#fff1d6;color:#5c1c23;border-bottom:1px solid #d8b978;text-align:center;font-size:14px;font-weight:600}
     #networkStatus[hidden]{display:none}
@@ -105,7 +106,7 @@
       <div class="discovery-filter-row" aria-label="खोज फ़िल्टर">
         <label class="discovery-filter"><span>रचना-रूप</span><select id="discoveryFormFilter"><option value="all">सभी रूप</option><option value="गद्य">गद्य</option><option value="पद्य">पद्य</option></select></label>
         <label class="discovery-filter"><span>भाषा</span><select id="discoveryLanguageFilter"><option value="all">सभी भाषाएँ</option><option value="hi">हिंदी</option><option value="sa">संस्कृत</option><option value="en">English</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="kn">ಕನ್ನಡ</option><option value="ta">தமிழ்</option></select></label>
-        <label class="discovery-filter"><span>क्रम</span><select id="discoverySort"><option value="newest">नवीनतम</option><option value="reads">सबसे अधिक पढ़ी गई</option><option value="title">शीर्षक क्रम</option></select></label>
+        <label class="discovery-filter"><span>क्रम</span><select id="discoverySort"><option value="newest">नवीनतम</option><option value="reads">सबसे अधिक पढ़ी गई</option><option value="title">शीर्षक क्रम</option><option value="following">फ़ॉलो किए लेखकों की रचनाएँ</option></select></label>
       </div>
       <p id="discoveryFilterStatus" class="discovery-filter-status" aria-live="polite"></p>
     </section>
@@ -285,6 +286,13 @@
       <p class="tiny-note">फ़ॉर्मेटिंग के लिए पहले पाठ चुनें, फिर विकल्प लागू करें।</p>
       <textarea id="storyBody" name="body" rows="8" required placeholder="यहाँ लिखें… आपका मसौदा इसी डिवाइस पर अपने-आप सुरक्षित होता रहेगा।"></textarea>
       <div class="editor-foot"><span id="charCount">0 अक्षर</span><span id="draftStatus">मसौदा सुरक्षित रहेगा</span></div>
+      <div class="studio-editor-tools">
+        <button class="secondary-button" type="button" id="previewWorkButton">पूर्वावलोकन</button>
+        <label class="studio-schedule-field" for="schedulePublishAt">प्रकाशन का समय
+          <input id="schedulePublishAt" type="datetime-local">
+        </label>
+        <button class="secondary-button" type="button" id="scheduleWorkButton">समय निर्धारित करें</button>
+      </div>
       <label class="checkline">
         <input type="checkbox" id="rightsCheck" required>
         मैं पुष्टि करता/करती हूँ कि यह सामग्री प्रकाशित करने का अधिकार मेरे पास है और यह लागू कानूनों व मंच की सामग्री नीति का उल्लंघन नहीं करती।
@@ -295,6 +303,18 @@
       </div>
       <p class="tiny-note">ड्राफ्ट आपके Supabase खाते में निजी रूप से सुरक्षित होगा। प्रकाशित रचना सभी पाठकों को दिखाई देगी।</p>
     </form>
+  </dialog>
+
+  <dialog id="workPreviewDialog" class="modal studio-preview-dialog">
+    <div class="modal-heading">
+      <div><p class="eyebrow">प्रकाशन से पहले</p><h2>रचना का पूर्वावलोकन</h2></div>
+      <button type="button" class="close-button" id="closeWorkPreview" aria-label="बंद करें">×</button>
+    </div>
+    <article class="studio-preview-page">
+      <p id="previewWorkMeta" class="muted"></p>
+      <h1 id="previewWorkTitle"></h1>
+      <div id="previewWorkBody" class="studio-preview-body"></div>
+    </article>
   </dialog>
 
   <dialog id="readerDialog" class="modal reader-modal">
@@ -417,6 +437,11 @@
       <label class="library-filter"><span>पठन स्थिति</span><select id="libraryShelfFilter" aria-label="पठन स्थिति चुनें"><option value="all">सभी</option><option value="reading">पढ़ना जारी</option><option value="completed">पूरी पढ़ी गई</option><option value="bookmarked">बुकमार्क</option></select></label>
     </div>
     <p class="library-filter-status" id="libraryFilterStatus" aria-live="polite"></p>
+    <section id="collectionsPanel" class="studio-collections-panel">
+      <div class="studio-section-heading"><div><p class="eyebrow">अपनी पढ़ने की सूचियाँ</p><h2>मेरे संग्रह</h2></div></div>
+      <form id="collectionCreateForm" class="collection-create-form"><input name="name" maxlength="80" placeholder="नए संग्रह का नाम" required><button type="submit" class="secondary-button">संग्रह बनाएँ</button></form>
+      <div id="readingCollectionsList" class="reading-collections-list"><p class="muted">संग्रह लोड हो रहे हैं…</p></div>
+    </section>
     <div class="story-list" id="libraryList"></div>
   </section>
 
@@ -426,6 +451,7 @@
     <div class="profile-section-tabs own-profile-tabs" role="tablist" aria-label="प्रोफ़ाइल अनुभाग">
       <button type="button" class="profile-section-tab active" data-own-profile-pane="works">रचनाएँ और परिचय</button>
       <button type="button" class="profile-section-tab" data-own-profile-pane="community">संगोष्ठी</button>
+      <button type="button" class="profile-section-tab" data-own-profile-pane="studio">लेखक केंद्र</button>
     </div>
     <div data-own-profile-panel="works">
     <div class="profile-card">
@@ -467,6 +493,47 @@
     <p class="muted">ये रचनाएँ केवल आपको दिखाई देती हैं।</p>
     <div class="story-list" id="myDraftList"></div>
     </div>
+    <section data-own-profile-panel="studio" class="studio-dashboard hidden">
+      <div class="studio-intro">
+        <div><p class="eyebrow">आपकी साहित्यिक कार्यशाला</p><h2>लेखक केंद्र</h2><p class="muted">अपनी रचनाओं, धारावाहिकों और पाठकीय सहभागिता को एक ही जगह सँभालें।</p></div>
+        <button type="button" class="primary-button" id="studioRefreshButton">आँकड़े ताज़ा करें</button>
+      </div>
+      <p id="studioStatus" class="studio-status" role="status" aria-live="polite">लेखक केंद्र लोड हो रहा है…</p>
+      <div id="studioStats" class="studio-stat-grid"></div>
+      <section class="studio-section">
+        <div class="studio-section-heading"><div><p class="eyebrow">पाठकीय सहभागिता</p><h3>मेरी रचनाओं का प्रदर्शन</h3></div></div>
+        <div id="studioWorksList" class="studio-work-list"><p class="muted">आँकड़े लोड हो रहे हैं…</p></div>
+      </section>
+      <section class="studio-section">
+        <div class="studio-section-heading"><div><p class="eyebrow">क्रमबद्ध प्रकाशन</p><h3>मेरे धारावाहिक</h3></div></div>
+        <div id="studioSeriesList" class="studio-series-list"><p class="muted">धारावाहिक लोड हो रहे हैं…</p></div>
+      </section>
+      <section class="studio-section">
+        <div class="studio-section-heading"><div><p class="eyebrow">लेखन अभ्यास</p><h3>साहित्यिक लेखन कोना</h3></div></div>
+        <div id="studioChallenges" class="studio-challenge-list"><p class="muted">लेखन विषय लोड हो रहे हैं…</p></div>
+        <form id="studioChallengeForm" class="studio-challenge-form hidden">
+          <h4>नई साहित्यिक चुनौती बनाएँ</h4>
+          <label>शीर्षक<input name="title" maxlength="140" required placeholder="जैसे—स्मृति और समय"></label>
+          <label>लेखन संकेत<textarea name="prompt" rows="3" maxlength="2000" required placeholder="लेखकों को किस विषय पर लिखना है?"></textarea></label>
+          <div class="form-row"><label>आरम्भ<input name="starts_at" type="datetime-local" required></label><label>समाप्ति<input name="ends_at" type="datetime-local" required></label></div>
+          <button class="primary-button" type="submit">चुनौती प्रकाशित करें</button>
+        </form>
+      </section>
+      <section class="studio-section">
+        <div class="studio-section-heading"><div><p class="eyebrow">पिछले संस्करण</p><h3>रचना संस्करण इतिहास</h3></div></div>
+        <p class="muted">जब आप किसी प्रकाशित रचना को संपादित करते हैं, उसका पुराना संस्करण सुरक्षित किया जाता है।</p>
+        <div id="studioVersionList" class="studio-version-list"><p class="muted">किसी रचना के सामने “इतिहास” चुनें।</p></div>
+      </section>
+      <section class="studio-section">
+        <div class="studio-section-heading"><div><p class="eyebrow">प्रकाशन सूची</p><h3>निर्धारित प्रकाशन</h3></div></div>
+        <div id="studioScheduledList" class="studio-scheduled-list"><p class="muted">निर्धारित प्रकाशन लोड हो रहे हैं…</p></div>
+      </section>
+      <section class="studio-section hidden" id="studioModerationPanel">
+        <div class="studio-section-heading"><div><p class="eyebrow">केवल अधिकृत एडमिन</p><h3>सामग्री रिपोर्ट समीक्षा</h3></div></div>
+        <div id="studioReportsList"><p class="muted">रिपोर्ट लोड हो रही हैं…</p></div>
+      </section>
+    </section>
+
     <section data-own-profile-panel="community" class="own-profile-community hidden">
       <div class="community-compose">
         <h2>संगोष्ठी प्रकाशित करें</h2>
@@ -614,7 +681,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261110-button-recovery-1"></script>
-  <script src="app.js?v=20261119-library-refine-2"></script>
+  <script src="app.js?v=20261119-onepack-1"></script>
+  <script src="studio-enhancements.js?v=20261119-onepack-1"></script>
   <script src="excerpt-share-fix.js?v=20261112-dialog-toplayer-1"></script>
   <script src="mobile-app-enhancements.js?v=20261112-literary-design-1"></script>
   <script>
@@ -632,7 +700,7 @@
 // Global update bootstrap: independent of app.js, so it runs even if app initialization fails.
 (()=>{
  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
- const BUILD='20261118-web-premium-1', KEY='ss_applied_build';
+ const BUILD='20261119-onepack-1', KEY='ss_applied_build';
  const reloadOnce=()=>{try{if(sessionStorage.getItem(KEY)!==BUILD){sessionStorage.setItem(KEY,BUILD);location.reload();}}catch(_){}};
  navigator.serviceWorker.addEventListener('controllerchange',reloadOnce);
  navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='SS_APP_UPDATED'&&event.data.build===BUILD)reloadOnce();});

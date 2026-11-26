@@ -17,6 +17,7 @@ let activeTab = "home";
 let currentReaderId = null;
 let editingWorkId = null;
 let currentUserId = null;
+let followedAuthorIds = new Set();
 let authSyncVersion = 0;
 let readingStartedAt = 0;
 let readerPageIndex = 0, readerPagesTotal = 1, readerSeenPages = new Set(), readerTrack = false, readerWordsTotal = 0;
@@ -286,6 +287,31 @@ function uiTranslate(value,lang=state?.profile?.uiLanguage||"hi"){
 // Text nodes are not Elements and do not have dataset. Keep original text safely.
 const SS_ORIGINAL_TEXT_NODES = new WeakMap();
 const SS_ORIGINAL_ATTRIBUTES = new WeakMap();
+Object.assign(UI_PHRASES.en, {
+  "फ़ॉलो किए लेखकों की रचनाएँ":"Works by writers you follow",
+  "लेखक केंद्र":"Author Studio", "आपकी साहित्यिक कार्यशाला":"Your literary workshop",
+  "अपनी रचनाओं, धारावाहिकों और पाठकीय सहभागिता को एक ही जगह सँभालें।":"Manage your works, series and reader engagement in one place.",
+  "आँकड़े ताज़ा करें":"Refresh analytics", "मेरी रचनाओं का प्रदर्शन":"My works performance",
+  "मेरे धारावाहिक":"My series", "साहित्यिक लेखन कोना":"Literary Writing Corner",
+  "नई साहित्यिक चुनौती बनाएँ":"Create a literary challenge", "चुनौती प्रकाशित करें":"Publish challenge",
+  "रचना संस्करण इतिहास":"Work version history", "निर्धारित प्रकाशन":"Scheduled publications",
+  "सामग्री रिपोर्ट समीक्षा":"Content report review", "मेरे संग्रह":"My collections",
+  "अपनी पढ़ने की सूचियाँ":"Your reading lists", "नए संग्रह का नाम":"New collection name",
+  "संग्रह बनाएँ":"Create collection", "समय निर्धारित करें":"Schedule publication",
+  "रचना का पूर्वावलोकन":"Work preview", "पूर्वावलोकन":"Preview",
+  "संस्करण इतिहास":"Version history", "भाग ऊपर करें":"Move part up", "भाग नीचे करें":"Move part down"
+});
+Object.assign(UI_PHRASES.mr, {
+  "फ़ॉलो किए लेखकों की रचनाएँ":"तुम्ही अनुसरण करता त्या लेखकांच्या रचना",
+  "लेखक केंद्र":"लेखक केंद्र", "मेरे संग्रह":"माझे संग्रह", "संग्रह बनाएँ":"संग्रह तयार करा",
+  "आँकड़े ताज़ा करें":"आकडे अद्ययावत करा", "रचना संस्करण इतिहास":"रचनेचा आवृत्ती इतिहास"
+});
+Object.assign(UI_PHRASES.sa, {
+  "फ़ॉलो किए लेखकों की रचनाएँ":"अनुसृतलेखकानां रचनाः",
+  "लेखक केंद्र":"लेखककेन्द्रम्", "मेरे संग्रह":"मम संग्रहाः", "संग्रह बनाएँ":"संग्रहं निर्मातु",
+  "आँकड़े ताज़ा करें":"आङ्किकानि नवीकुरुत", "रचना संस्करण इतिहास":"रचनासंस्करणेतिहासः"
+});
+
 function applyUILanguage(){
  const lang=state?.profile?.uiLanguage||"hi";
  document.documentElement.lang=lang;
@@ -397,6 +423,12 @@ function renderStoryCards(items){
   }
   return output.join("");
 }
+async function loadFollowedAuthorIds(){
+  if(!supabaseClient||!currentUserId){followedAuthorIds=new Set();return;}
+  const {data,error}=await supabaseClient.from("author_follows").select("author_id").eq("follower_id",currentUserId);
+  if(error){console.warn("फ़ॉलो किए लेखक लोड नहीं हुए:",error.message);return;}
+  followedAuthorIds=new Set((data||[]).map(row=>String(row.author_id)));
+}
 function renderStories(){
   let list=[...state.stories].filter(s=>s.status==="published").sort((a,b)=>(b.created||0)-(a.created||0));
   const preferred=state.profile.preferredCategories||[];
@@ -412,16 +444,25 @@ function renderStories(){
   const sortMode=document.getElementById("discoverySort")?.value||"newest";
   if(formFilter!=="all")list=list.filter(s=>String(s.type||"").includes(formFilter));
   if(languageFilter!=="all")list=list.filter(s=>(s.language||"hi")===languageFilter);
+  if(sortMode==="following")list=list.filter(s=>currentUserId&&followedAuthorIds.has(String(s.authorId)));
   if(sortMode==="reads")list.sort((a,b)=>(Number(b.reads)||0)-(Number(a.reads)||0));
   else if(sortMode==="title")list.sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),"hi"));
   else list.sort((a,b)=>(b.created||0)-(a.created||0));
   const status=document.getElementById("discoveryFilterStatus");
-  if(status)status.textContent=(query||formFilter!=="all"||languageFilter!=="all"||sortMode!=="newest"||activeCategory!=="सभी")?`फ़िल्टर के अनुसार ${list.length} रचनाएँ`:"";
+  if(status)status.textContent=sortMode==="following"&&!currentUserId?"फ़ॉलो फ़ीड देखने के लिए लॉगिन करें।":(query||formFilter!=="all"||languageFilter!=="all"||sortMode!=="newest"||activeCategory!=="सभी")?`फ़िल्टर के अनुसार ${list.length} रचनाएँ`:"";
   document.getElementById("storyCount").textContent=`${list.length} रचनाएँ`;
   document.getElementById("storyList").innerHTML=renderStoryCards(list);
   document.getElementById("emptyState").classList.toggle("hidden",list.length!==0);
   document.getElementById("storyList").classList.toggle("hidden",list.length===0);
-  document.getElementById("storyHeading").textContent=activeCategory==="सभी"?"नई और लोकप्रिय रचनाएँ":activeCategory+" की रचनाएँ";
+  if(sortMode==="following"){
+    document.querySelector("#emptyState h3").textContent=currentUserId?"फ़ॉलो फ़ीड अभी खाली है":"लॉगिन आवश्यक है";
+    document.querySelector("#emptyState p").textContent=currentUserId?"जिन लेखकों को आप फ़ॉलो करते हैं, उनकी नई प्रकाशित रचनाएँ यहाँ दिखाई देंगी।":"फ़ॉलो किए लेखकों की रचनाएँ देखने के लिए लॉगिन करें।";
+    document.getElementById("storyHeading").textContent="फ़ॉलो किए लेखकों की रचनाएँ";
+  } else {
+    document.querySelector("#emptyState h3").textContent=query?"कोई मेल नहीं मिला":"यहाँ से शुरुआत करें";
+    document.querySelector("#emptyState p").textContent=query?"दूसरे शब्द से खोजें या फ़िल्टर बदलें।":"अपनी पहली रचना लिखें या चुनी हुई श्रेणी बदलें।";
+    document.getElementById("storyHeading").textContent=activeCategory==="सभी"?"नई और लोकप्रिय रचनाएँ":activeCategory+" की रचनाएँ";
+  }
   bindReadButtons(); applyUILanguage();
 }
 function bindReadButtons(){
@@ -558,6 +599,7 @@ function openWrite(){
 }
 
 async function openEditWork(id){
+  try { await window.SutradharStudio?.captureRevision?.(id); } catch (revisionError) { console.warn("रचना का पुराना संस्करण सुरक्षित नहीं हो सका:", revisionError); }
   const s = state.stories.find(x => String(x.id) === String(id));
   if(!s || s.source !== "supabase") return;
   const {data:{user}} = await supabaseClient.auth.getUser();
@@ -722,6 +764,7 @@ seriesDescription: seriesInfo?.description || "",
     });
 
     if(requestUserId !== currentUserId) return;
+    try { await window.SutradharStudio?.cachePublishedWorks?.(cloudStories); } catch (cacheError) { console.warn("ऑफ़लाइन रचना-संग्रह अपडेट नहीं हुआ:", cacheError); }
     // पुराने LocalStorage रिकॉर्ड मिटाए बिना क्लाउड रिकॉर्ड ताज़ा करें।
     const cloudIds = new Set(cloudStories.map(s => s.id));
     // केवल Supabase से प्राप्त वास्तविक प्रकाशित/अपने ड्राफ्ट रखें; पुराने साझा लोकल डेमो रिकॉर्ड हटाएँ।
@@ -734,6 +777,15 @@ seriesDescription: seriesInfo?.description || "",
     loadHomepageStats();
   } catch (error) {
     console.error("Supabase रचनाएँ लोड नहीं हुईं:", error);
+    try {
+      const cachedWorks = await window.SutradharStudio?.getOfflineWorks?.();
+      if (Array.isArray(cachedWorks) && cachedWorks.length) {
+        state.stories = cachedWorks;
+        renderStories(); renderProfile(); renderLibrary();
+        toast("आप ऑफलाइन हैं। पहले से सहेजी गई रचनाएँ उपलब्ध हैं।");
+        return;
+      }
+    } catch (offlineError) { console.warn("ऑफ़लाइन रचनाएँ नहीं खुलीं:", offlineError); }
     toast("Supabase से रचनाएँ लोड नहीं हुईं: " + error.message);
   }
 }
@@ -1069,6 +1121,7 @@ if (editingWorkId && seriesMode === "standalone") {
   updateData.series_title = null;
 }
       
+      try { await window.SutradharStudio?.captureRevision?.(editingWorkId); } catch (revisionError) { console.warn("प्रकाशन से पहले संस्करण सुरक्षित नहीं हो सका:", revisionError); }
       const { data, error: workError } = await supabaseClient
         .from("works")
         .update(updateData)
@@ -1868,7 +1921,9 @@ function toggleBookmark(){
   const list=state.profile.bookmarks||(state.profile.bookmarks=[]);
   const i=list.indexOf(currentReaderId);
   if(i>=0)list.splice(i,1);else list.push(currentReaderId);
-  saveState();document.getElementById("bookmarkButton").textContent=i>=0?"♧":"♥";renderLibrary();toast(i>=0?"बुकमार्क हटाया गया":"पुस्तकालय में बुकमार्क किया गया");
+  saveState();document.getElementById("bookmarkButton").textContent=i>=0?"♧":"♥";renderLibrary();
+  window.SutradharStudio?.syncBookmark?.(currentReaderId,i<0);
+  toast(i>=0?"बुकमार्क हटाया गया":"पुस्तकालय में बुकमार्क किया गया");
 }
 function readingProgressCard(work,progress){
   const ratio=readerProgressRatio(progress),percent=Math.max(0,Math.min(100,Math.round(ratio*100)));
@@ -2800,6 +2855,7 @@ ${!follow && !cannotMessage
     await refreshFollowCounts(targetId);
 
     toast(follow?"फ़ॉलो हटाया गया।":"रचनाकार को फ़ॉलो किया गया।");
+    window.dispatchEvent(new Event("ss:follow-changed"));
     openAuthorProfile(targetId);
   });
 
@@ -3961,6 +4017,7 @@ document.getElementById("inboxBack")
 document.getElementById("inboxMessageForm")
   ?.addEventListener("submit",sendInboxMessage);
 
+  window.addEventListener("ss:follow-changed",async()=>{await loadFollowedAuthorIds();renderStories();});
   const workSearchInput=document.getElementById("workSearchInput");
   workSearchInput?.addEventListener("input",renderStories);
   document.getElementById("workSearchClear")?.addEventListener("click",()=>{
@@ -4170,7 +4227,7 @@ document.getElementById("editProfile")?.addEventListener("click",async()=>{const
   // साहित्य सूत्रधार PWA Service Worker
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=20261118-sutradhar-security-offline-1", {updateViaCache:"none"})
+      navigator.serviceWorker.register("./sw.js?v=20261119-onepack-1", {updateViaCache:"none"})
         .then(async registration => {
           console.log("साहित्य सूत्रधार PWA तैयार है।", registration.scope);
           try { await registration.update(); } catch (_) {}
@@ -4392,6 +4449,7 @@ google.addEventListener("click", async () => {
     if (!nextId) {
       state = emptyAccountState();
       currentUserId = null;
+      followedAuthorIds = new Set();
       readerProgressUserId=null;
       saveState();
       renderProfile();
@@ -4407,6 +4465,7 @@ google.addEventListener("click", async () => {
       if (location.hash.startsWith("#work-")) {
   history.replaceState(null, "", location.pathname + location.search);
       }
+      window.dispatchEvent(new Event("ss:auth-changed"));
       return;
     }
 
@@ -4419,6 +4478,9 @@ google.addEventListener("click", async () => {
     readerProgressUserId=nextId;
     await loadCloudReaderProgressForUser(nextId);
     if (version !== authSyncVersion) return;
+    await loadFollowedAuthorIds();
+    if (version !== authSyncVersion) return;
+    renderStories();
     renderProfile();
 
     await loadCommunityPosts();
@@ -4427,6 +4489,7 @@ google.addEventListener("click", async () => {
     if (location.hash.startsWith("#work-")) {
   history.replaceState(null, "", location.pathname + location.search);
     }
+    window.dispatchEvent(new Event("ss:auth-changed"));
 
   } catch (error) {
     console.error("शुरुआती डेटा लोड नहीं हुआ:", error);
@@ -4680,6 +4743,25 @@ async function openAvatarCropEditor(file) {
   }
 }
 
+
+/* Narrow integration bridge for the optional Author Studio module. */
+window.SutradharBridge = {
+  get currentUserId(){ return currentUserId; },
+  get editingWorkId(){ return editingWorkId; },
+  get state(){ return state; },
+  getUser: async () => {
+    if (!supabaseClient) return null;
+    const { data, error } = await supabaseClient.auth.getUser();
+    if (error) throw error;
+    return data?.user || null;
+  },
+  refreshWorks: loadCloudWorks,
+  saveState,
+  renderLibrary,
+  openEditWork,
+  toast,
+  uploadImage: uploadSutradharImage
+};
 
 /* Final interface localization: includes dynamic UI generated after initial load. */
 (function installSutradharLocalization(){
