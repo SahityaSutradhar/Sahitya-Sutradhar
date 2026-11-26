@@ -1,0 +1,52 @@
+/* Sahitya-Sutradhar · integrated Author Studio & reader collections */
+.studio-editor-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.studio-schedule-field{display:grid;gap:5px;flex:1 1 230px;font-size:.84rem;color:var(--muted,#756a61)}
+.studio-schedule-field input{width:100%;min-width:0;padding:10px;border:1px solid var(--line,#dfd5ca);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.studio-preview-dialog{max-width:780px;width:min(780px,94vw)}
+.studio-preview-page{padding:clamp(20px,4vw,40px);border:1px solid var(--line,#ded2c1);border-radius:14px;background:linear-gradient(145deg,#fffdf8,#f8f0e2);color:#30251f;box-shadow:inset 0 0 35px #8f70400d}
+.studio-preview-page h1{font-family:Georgia,"Noto Serif Devanagari",serif;color:#641f2b;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.35}
+.studio-preview-body{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Noto Serif Devanagari",serif;font-size:1.08rem;line-height:2.05}
+.studio-dashboard{display:grid;gap:22px;margin-top:18px}
+.studio-intro,.studio-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.studio-intro h2,.studio-section-heading h3{margin:3px 0 6px}
+.studio-status{margin:0;padding:10px 13px;border-radius:10px;background:var(--surface-soft,var(--surface,#f7f3ee));color:var(--muted,#756a61);font-size:.9rem}
+.studio-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.studio-stat{padding:15px;border:1px solid var(--line,#e6ddd3);border-radius:14px;background:var(--surface,#fff);min-width:0}
+.studio-stat strong{display:block;color:var(--maroon,#641f2b);font-size:clamp(1.25rem,3vw,1.8rem);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.studio-stat span{display:block;margin-top:5px;color:var(--muted,#756a61);font-size:.82rem}
+.studio-section{border:1px solid var(--line,#e6ddd3);border-radius:16px;padding:16px;background:var(--surface,#fff);min-width:0}
+.studio-work-list,.studio-series-list,.studio-challenge-list,.studio-version-list,.studio-scheduled-list,#studioReportsList{display:grid;gap:10px;margin-top:12px}
+.studio-work-card,.studio-series-card,.studio-challenge-card,.studio-version-card,.studio-scheduled-card,.studio-report-card,.reading-collection-card{padding:14px;border:1px solid var(--line,#e6ddd3);border-radius:13px;background:var(--surface,#fff);min-width:0}
+.studio-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.studio-card-title{font-weight:750;overflow-wrap:anywhere}
+.studio-card-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:var(--muted,#756a61);font-size:.82rem}
+.studio-metric-strip{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.studio-metric{padding:5px 9px;border-radius:999px;background:var(--surface-soft,#f4eee7);font-size:.78rem;color:var(--text,#30251f)}
+.studio-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.studio-card-actions button,.studio-card-actions select{font:inherit}
+.studio-card-actions .secondary-button,.studio-card-actions .danger-button{padding:8px 11px;font-size:.83rem}
+.studio-part-list{display:grid;gap:8px;margin-top:12px;padding-left:0;list-style:none}
+.studio-part-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--surface-soft,#f7f3ee)}
+.studio-part-controls{display:flex;gap:5px}
+.studio-part-controls button{width:34px;height:34px;border:1px solid var(--line,#ddd);border-radius:9px;background:var(--surface,#fff);color:inherit}
+.studio-challenge-form{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px dashed var(--line,#cbb9a2);border-radius:12px}
+.studio-challenge-form label{display:grid;gap:5px;font-size:.88rem}
+.studio-challenge-form input,.studio-challenge-form textarea,.collection-create-form input,.studio-entry-select{width:100%;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.studio-challenge-card p{white-space:pre-wrap;line-height:1.7}
+.studio-version-card details{margin-top:8px}
+.studio-version-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;padding:10px;border-radius:8px;background:var(--surface-soft,#f7f3ee);font-family:inherit}
+.studio-collections-panel{margin:20px 0;padding:16px;border:1px solid var(--line,#e6ddd3);border-radius:16px;background:var(--surface,#fff)}
+.collection-create-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.collection-create-form input{flex:1 1 220px;min-width:0}
+.reading-collections-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.collection-item-list{display:grid;gap:8px;margin-top:10px}
+.collection-item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line,#e7ddd3);font-size:.88rem}
+.collection-item-row span{overflow-wrap:anywhere}
+.studio-empty{padding:16px;border:1px dashed var(--line,#ddd);border-radius:12px;text-align:center;color:var(--muted,#756a61)}
+.studio-inline-note{font-size:.8rem;color:var(--muted,#756a61)}
+.studio-badge{display:inline-flex;align-items:center;border:1px solid var(--line,#ded3c7);border-radius:999px;padding:3px 8px;font-size:.75rem;color:var(--muted,#756a61)}
+.dark .studio-preview-page{background:linear-gradient(145deg,#2a2420,#241e1b);color:#f3e9da;border-color:#665545}
+.dark .studio-preview-page h1{color:#e6bf75}
+.dark .studio-stat,.dark .studio-section,.dark .studio-work-card,.dark .studio-series-card,.dark .studio-challenge-card,.dark .studio-version-card,.dark .studio-scheduled-card,.dark .studio-report-card,.dark .reading-collection-card,.dark .studio-collections-panel{background:var(--surface,#201d1b)}
+.dark .studio-stat strong{color:#e4bc78}
+@media(max-width:700px){.studio-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-collections-list{grid-template-columns:1fr}.studio-section{padding:12px}.studio-card-top{display:block}.studio-card-actions{gap:6px}.studio-editor-tools>*{flex:1 1 100%}.studio-editor-tools button{width:100%}}
